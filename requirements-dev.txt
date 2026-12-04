@@ -1,0 +1,5 @@
+# 开发/自测依赖（Docker 镜像只安装 requirements.txt 的运行时依赖；
+# 本文件用于在宿主机或 CI 跑 tests/ 与 scripts 之外的 pytest）。
+# 版本与交付前实测环境一致（Python 3.11.2 / Debian 12）。
+pytest==9.2.0
+httpx==0.29.0

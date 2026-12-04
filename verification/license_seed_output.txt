@@ -1,0 +1,72 @@
+服务健康：ok @ http://127.0.0.1:8000，交互文档 http://127.0.0.1:8000/docs
+========================================================================================
+登记 4 份交叉用图许可（usage_count 为所列图号共用的额度池）
+========================================================================================
+  ✅ LIC-2026-1108-A  id=lic_43f629e17ca7  图号=['TL-P03-01', 'TL-P03-02']  共用次数=6  剩余=6
+  ✅ LIC-2026-1108-B  id=lic_cc393fc0febf  图号=['TL-P03-02', 'TL-P03-03']  共用次数=4  剩余=4
+  ✅ LIC-2026-1108-C  id=lic_6f3dde44f8db  图号=['TL-P03-03', 'TL-P03-04']  共用次数=3  剩余=3
+  ✅ LIC-2026-1108-D  id=lic_1493c7dc3dc3  图号=['TL-P03-04']  共用次数=2  剩余=2
+
+========================================================================================
+在 http://localhost:8000/docs 的 “用图许可与加印开单” 分组按下面试：
+========================================================================================
+
+1) 看余额总览：GET /api/image-balances
+   或 GET /api/licenses?image_number=TL-P03-02（只看覆盖图 02 的 A、B 两份许可）
+
+2) 开一张能凑足的交叉单：POST /api/orders
+   请求体（可直接粘贴）：
+{
+  "print_record_no": "PR-2026-1108-P03",
+  "image_numbers": [
+    "TL-P03-01",
+    "TL-P03-02",
+    "TL-P03-03"
+  ],
+  "copies": 2,
+  "creator": "编辑·林",
+  "note": "P03 山水册页加印 2 份（交叉许可凑额演示）"
+}
+   预期 201：回单 by_image 逐图列出从哪份许可扣多少；
+   每图 allocated=2；licenses_after 给出扣后剩余；记下 order_id（单号 ord_xxx）。
+
+3) 凭单号查回单：GET /api/orders/{上一步 order_id}
+   （别名 GET /api/receipts/{order_id} 也可）
+
+4) 故意开一张凑不足的单：POST /api/orders
+{
+  "print_record_no": "PR-2026-1108-P03-TOO-MANY",
+  "image_numbers": [
+    "TL-P03-01",
+    "TL-P03-02",
+    "TL-P03-03",
+    "TL-P03-04"
+  ],
+  "copies": 4,
+  "creator": "编辑·林",
+  "note": "故意超凑：4 图 × 4 份需 16 单位，许可池合计仅 15"
+}
+   预期 409 ORDER_NOT_FEASIBLE：details.image_status 逐图列覆盖许可与余额、
+   unmet_images 列缺口；此时 GET /api/licenses 可见余额一分未动、旧单仍在。
+
+5) 观察“联合规划而非逐图贪心”：POST /api/orders
+{
+  "print_record_no": "PR-2026-1108-P03-TRAP",
+  "image_numbers": [
+    "TL-P03-02",
+    "TL-P03-01"
+  ],
+  "copies": 1,
+  "creator": "编辑·林",
+  "note": "清单顺序故意把 02 放前；观察联合规划仍正确（01 只能走 A）"
+}
+   图 TL-P03-01 只被许可 A 覆盖 → 它的 1 次必从 A 扣；
+   图 TL-P03-02 可由 A/B 凑，确定性方案会给出一份合法扣法（多次重放结果一致）。
+
+6) 并发争用自测（20 单抢 5 次额度）：
+   python3 scripts/demo_license_flow.py
+   （该脚本会自建独立数据并对真实 HTTP 服务做全部断言，含并发开单）
+
+提示：本脚本可重复执行（每次会新增一套许可 id）；想重置演示库：
+      docker compose down && rm -rf ./data && docker compose up --build -d
+      （裸跑则删除 DB_PATH 指向的 sqlite 文件后重启 uvicorn）

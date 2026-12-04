@@ -19,6 +19,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from . import service
 from .db import get_conn, init_db
+from .license_routes import router as license_router
 from .schemas import APIError, FinalizeRequest, RulingCreate, SuggestionCreate, DocumentCreate
 
 
@@ -29,13 +30,20 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
-    title="图录合校 API",
+    title="图录出版 API（合校裁定 + 用图许可加印开单）",
     description=(
-        "多位校对员按底稿字符区间提交/撤回替换意见；区间相交（含经第三条相连的传递相交）"
-        "自动合组；编辑对每组采纳若干互不相交意见或整组全退；意见增删导致重组时旧裁定退回、"
-        "其他组裁定照旧；全部争议裁完后合并获准意见与无冲突意见，返回付印正文。"
+        "本服务提供两部分能力：\n\n"
+        "**一、图录合校**：多位校对员按底稿字符区间提交/撤回替换意见；区间相交"
+        "（含经第三条相连的传递相交）自动合组；编辑对每组采纳若干互不相交意见或"
+        "整组全退；意见增删导致重组时旧裁定退回、其他组裁定照旧；全部争议裁完后"
+        "合并获准意见与无冲突意见，返回付印正文。\n\n"
+        "**二、用图许可与加印开单（新增）**：编辑先登记用图许可（可用图号清单 + "
+        "这些图共用的用图次数/额度池）；开单填写付印记录号、该页图号清单与加印份数，"
+        "每印一份每幅图各用一次额度。同一幅图可从多份许可凑，所有图能一起凑足才开单；"
+        "多种扣法时取确定性最大流方案，回单逐图写明从哪份许可扣多少，凭单号可查；"
+        "并发开单按写锁内生效余额核准，单据与扣额一起入库；凑不足返回原因且余额、旧单不变。"
     ),
-    version="1.0.0",
+    version="2.0.0",
     lifespan=lifespan,
 )
 
@@ -45,6 +53,9 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# 用图许可 / 加印开单路由（自带 /api 前缀与独立连接依赖）。
+app.include_router(license_router)
 
 
 @app.exception_handler(APIError)

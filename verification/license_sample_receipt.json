@@ -1,0 +1,108 @@
+{
+  "order_id": "ord_a4860dcb0117",
+  "order_no": "ord_a4860dcb0117",
+  "print_record_no": "PR-2026-1108-P03",
+  "image_numbers": [
+    "TL-P03-01",
+    "TL-P03-02",
+    "TL-P03-03"
+  ],
+  "copies": 2,
+  "required_per_image": 2,
+  "status": "issued",
+  "creator": "编辑·林",
+  "note": "",
+  "created_at": "2026-12-04T21:57:06.180228+00:00",
+  "allocation_strategy": "deterministic_max_flow_dinic",
+  "summary": {
+    "image_count": 3,
+    "required_units": 6,
+    "allocation_rows": 3,
+    "licenses_used": 2,
+    "total_deducted_units": 6
+  },
+  "by_image": [
+    {
+      "image_number": "TL-P03-01",
+      "required": 2,
+      "allocated": 2,
+      "deductions": [
+        {
+          "license_id": "lic_7b324fc51b99",
+          "license_no": "LIC-2026-1108-A",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "image_number": "TL-P03-02",
+      "required": 2,
+      "allocated": 2,
+      "deductions": [
+        {
+          "license_id": "lic_7b324fc51b99",
+          "license_no": "LIC-2026-1108-A",
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "image_number": "TL-P03-03",
+      "required": 2,
+      "allocated": 2,
+      "deductions": [
+        {
+          "license_id": "lic_e09cf110f8f3",
+          "license_no": "LIC-2026-1108-B",
+          "amount": 2
+        }
+      ]
+    }
+  ],
+  "deductions": [
+    {
+      "allocation_id": "alc_3c0fb160db3d",
+      "license_id": "lic_7b324fc51b99",
+      "license_no": "LIC-2026-1108-A",
+      "image_number": "TL-P03-01",
+      "amount": 2,
+      "created_at": "2026-12-04T21:57:06.180228+00:00"
+    },
+    {
+      "allocation_id": "alc_dc4131d54d5a",
+      "license_id": "lic_7b324fc51b99",
+      "license_no": "LIC-2026-1108-A",
+      "image_number": "TL-P03-02",
+      "amount": 2,
+      "created_at": "2026-12-04T21:57:06.180228+00:00"
+    },
+    {
+      "allocation_id": "alc_83f05dc85c17",
+      "license_id": "lic_e09cf110f8f3",
+      "license_no": "LIC-2026-1108-B",
+      "image_number": "TL-P03-03",
+      "amount": 2,
+      "created_at": "2026-12-04T21:57:06.180228+00:00"
+    }
+  ],
+  "licenses_after": [
+    {
+      "license_id": "lic_7b324fc51b99",
+      "license_no": "LIC-2026-1108-A",
+      "usage_count": 6,
+      "used_before": 0,
+      "deducted_in_this_order": 4,
+      "used_after": 4,
+      "remaining_after": 2
+    },
+    {
+      "license_id": "lic_e09cf110f8f3",
+      "license_no": "LIC-2026-1108-B",
+      "usage_count": 4,
+      "used_before": 0,
+      "deducted_in_this_order": 2,
+      "used_after": 2,
+      "remaining_after": 2
+    }
+  ]
+}
